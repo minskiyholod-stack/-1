@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1a2820">
+<title>Сеанс окончен — Дело №1</title>
+<style>
+  :root {
+    --bg: #1a2820;
+    --bg2: #24382e;
+    --paper: #f0e6d0;
+    --paper2: #e5d8bc;
+    --ink: #2a1f1a;
+    --ink2: #4a3a2a;
+    --gold: #c8952a;
+    --gold2: #e8b94a;
+    --red: #8a2a2a;
+    --green: #4a7a4a;
+    --shadow: rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: 'Courier New', 'Consolas', monospace;
+    background: var(--bg);
+    color: var(--paper);
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-x: hidden;
+    min-height: 100dvh;
+  }
+  #app { min-height: 100dvh; display: flex; flex-direction: column; }
+  .screen { flex: 1; display: flex; flex-direction: column; padding: 16px; max-width: 700px; margin: 0 auto; width: 100%; padding-bottom: 32px; }
+
+  h1 { font-size: 24px; color: var(--gold); margin: 0 0 12px; letter-spacing: 1px; text-transform: uppercase; }
+  h2 { font-size: 20px; color: var(--gold); margin: 0 0 12px; }
+  h3 { font-size: 17px; color: var(--gold2); margin: 16px 0 8px; }
+  p { margin: 0 0 12px; }
+  .muted { color: #a8b8a8; font-size: 14px; }
+  .dim { color: #8a9a8a; font-size: 13px; font-style: italic; }
+
+  .card {
+    background: var(--paper); color: var(--ink);
+    border-radius: 6px; padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 2px 8px var(--shadow); position: relative;
+  }
+  .card.dark { background: var(--bg2); color: var(--paper); }
+  .card.stamp::before {
+    content: 'ДЕЛО №1'; position: absolute; top: 8px; right: 8px;
+    font-size: 10px; color: var(--red); border: 1px solid var(--red);
+    padding: 2px 4px; transform: rotate(6deg); opacity: 0.6; letter-spacing: 1px;
+  }
+
+  button, .btn {
+    font-family: inherit; font-size: 16px; border: none; border-radius: 6px;
+    padding: 12px 16px; min-height: 48px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    text-align: center; transition: transform 0.1s, background 0.15s;
+    width: 100%; margin-bottom: 8px; color: inherit;
+  }
+  button:active, .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--gold); color: var(--ink); font-weight: bold; letter-spacing: 1px; }
+  .btn-primary:hover { background: var(--gold2); }
+  .btn-secondary { background: var(--bg2); color: var(--paper); border: 1px solid #3a4a3a; }
+  .btn-secondary:hover { background: #2e4238; }
+  .btn-ghost { background: transparent; color: var(--gold2); border: 1px dashed #5a6a5a; font-size: 14px; min-height: 44px; }
+  .btn-ghost:hover { background: rgba(200,149,42,0.1); }
+  .btn-back { background: transparent; color: var(--gold2); border: none; padding: 8px 0; min-height: 40px; width: auto; font-size: 14px; margin-bottom: 8px; align-self: flex-start; }
+
+  .topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #2e4238; }
+  .topbar-title { font-size: 13px; color: #8a9a8a; flex: 1; }
+  .topbar-stat { font-size: 13px; color: var(--gold2); white-space: nowrap; }
+
+  .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .loc-btn {
+    background: var(--bg2); border: 1px solid #3a4a3a; color: var(--paper);
+    padding: 14px 10px; min-height: 76px; border-radius: 6px; font-size: 14px;
+    display: flex; flex-direction: column; justify-content: center;
+    align-items: flex-start; text-align: left; font-family: inherit; cursor: pointer; width: 100%;
+  }
+  .loc-btn:hover { background: #2e4238; }
+  .loc-btn.visited { border-color: var(--gold); }
+  .loc-btn .loc-icon { font-size: 20px; margin-bottom: 4px; }
+  .loc-btn .loc-sub { font-size: 12px; color: #8a9a8a; margin-top: 2px; }
+  .loc-btn.has-new { border-color: var(--gold2); box-shadow: 0 0 0 1px var(--gold2) inset; }
+
+  .clue-item { background: var(--paper); color: var(--ink); border-radius: 4px; padding: 12px; margin-bottom: 8px; border-left: 4px solid var(--gold); }
+  .clue-item .clue-title { font-weight: bold; margin-bottom: 4px; font-size: 15px; }
+  .clue-item .clue-desc { font-size: 14px; color: var(--ink2); }
+
+  .topic-btn {
+    background: var(--paper); color: var(--ink); border-radius: 4px; padding: 12px;
+    margin-bottom: 8px; width: 100%; text-align: left; font-family: inherit;
+    font-size: 15px; cursor: pointer; border-left: 3px solid var(--gold);
+    border-top: none; border-right: none; border-bottom: none; display: block;
+  }
+  .topic-btn:hover { background: var(--paper2); }
+  .topic-btn.used { opacity: 0.55; border-left-color: #8a9a8a; }
+
+  .response { background: var(--paper2); color: var(--ink); border-radius: 4px; padding: 14px; margin: 8px 0; border-left: 4px solid var(--green); font-size: 15px; font-style: italic; }
+
+  .hint-btn { background: var(--bg2); color: var(--paper); border: 1px solid #5a6a5a; padding: 14px; border-radius: 6px; margin-bottom: 8px; width: 100%; text-align: left; font-family: inherit; cursor: pointer; font-size: 15px; }
+  .hint-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .hint-btn .cost { float: right; color: var(--gold2); font-weight: bold; }
+  .hint-text { background: rgba(200,149,42,0.1); border: 1px dashed var(--gold); border-radius: 6px; padding: 12px; margin: 8px 0 16px; font-size: 15px; color: var(--gold2); }
+
+  .question { background: var(--bg2); border-radius: 6px; padding: 14px; margin-bottom: 12px; }
+  .question .q-text { font-weight: bold; margin-bottom: 10px; color: var(--gold2); font-size: 15px; }
+  .q-option {
+    display: block; background: var(--bg); border: 1px solid #3a4a3a; border-radius: 4px;
+    padding: 12px; margin-bottom: 6px; width: 100%; text-align: left;
+    font-family: inherit; font-size: 14px; color: var(--paper); cursor: pointer;
+  }
+  .q-option:hover { border-color: var(--gold); }
+  .q-option.selected { background: rgba(200,149,42,0.2); border-color: var(--gold); }
+  .q-option.correct { background: rgba(74,122,74,0.35); border-color: var(--green); }
+  .q-option.wrong { background: rgba(138,42,42,0.35); border-color: var(--red); }
+  .q-option:disabled { cursor: default; }
+
+  .score-big { text-align: center; font-size: 48px; color: var(--gold); font-weight: bold; margin: 8px 0; letter-spacing: 2px; }
+  .score-label { text-align: center; color: #8a9a8a; font-size: 14px; margin-bottom: 20px; }
+  .score-row { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #3a4a3a; }
+  .score-row .neg { color: var(--red); }
+  .score-row .pos { color: var(--green); }
+
+  .start-screen { justify-content: center; align-items: center; text-align: center; padding: 32px 16px; }
+  .start-screen .title-main { font-size: 32px; color: var(--gold); letter-spacing: 2px; margin-bottom: 8px; text-shadow: 2px 2px 0 var(--shadow); }
+  .start-screen .title-sub { font-size: 13px; color: #8a9a8a; letter-spacing: 4px; margin-bottom: 28px; }
+  .start-screen .tagline { font-size: 15px; color: var(--paper); margin-bottom: 28px; max-width: 400px; font-style: italic; }
+  .seal { display: inline-flex; border: 2px solid var(--red); color: var(--red); border-radius: 50%; width: 88px; height: 88px; align-items: center; justify-content: center; font-size: 11px; transform: rotate(-12deg); margin-bottom: 20px; text-align: center; line-height: 1.2; opacity: 0.85; padding: 8px; }
+
+  @media (max-width: 380px) {
+    .map-grid { grid-template-columns: 1fr; }
+    .start-screen .title-main { font-size: 26px; }
+    body { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============================================================
+   СЕАНС ОКОНЧЕН — Дело №1
+   Браузерная детективная игра. 1995 год, город Ольховск.
+   ============================================================ */
+
+const CLUES = {
+  'clue-tickets': { name: 'Билеты', desc: 'По билетам — сорок семь. В зале — сорок шесть. Один вошёл без билета или вышел раньше.' },
+  'clue-schedule': { name: 'Грифельная доска', desc: 'Расписание фильмов на неделю. Сбоку, мелким почерком, почти стёрто: «№7 — не выдавать».' },
+  'clue-notebook': { name: 'Записная книжка Гриши', desc: 'Много дат, фамилий. Одна дата обведена: «1993». Рядом: «В. Спросить А.Л.». На последней странице: «К.Х. 14».' },
+  'clue-pager': { name: 'Пейджер Гринберга', desc: 'Последнее сообщение: «кассета у меня. жди» — с номера 2-14-88. Номер не местный.' },
+  'clue-photo': { name: 'Газета 1993 года', desc: 'На фото — Гринберг и мужчина в костюме. Подпись: «А. Л. Гринберг и его компаньон В. Соколов».' },
+  'clue-locker': { name: 'Камера хранения', desc: 'Гриша сказал Косте: «Если что случится — ищи в камере хранения на вокзале». Ячейка, судя по книжке, — № 14.' },
+  'clue-cigarettes': { name: 'Пачка «Примы»', desc: 'Свежая пачка во дворе салона, не с той стороны, где обычно курят. Кто-то стоял здесь и ждал.' },
+  'clue-misha-heard': { name: 'Два голоса', desc: 'Дядя Миша слышал: в проекторской ругались двое. Один — Гриша. Второй — постарше. Потом — стук. И тишина.' },
+  'clue-misha-id': { name: 'Голос хозяина', desc: 'Второй голос принадлежал Аркадию Львовичу. Дядя Миша знает его двадцать лет.' },
+  'clue-tolik-saw': { name: 'Двое в проекторской', desc: 'Толик видел: в проекторскую входили двое — Гриша и мужчина в пальто «как у хозяина».' },
+  'clue-zinaida': { name: 'Слова Гриши', desc: 'Зинаида Петровна: Гриша говорил — «нашёл» и «теперь А. Л. придётся объясниться».' },
+  'clue-valera-hint': { name: 'Слова брата', desc: 'Валера: Гриша говорил про хозяина салона — «не тот, кем кажется».' },
+  'clue-pakhomov-1993': { name: 'Дело 1993 года', desc: 'Виктор Соколов, компаньон Гринберга, утонул в реке в 1993-м. Дело закрыли как несчастный случай.' },
+  'clue-arkady-viktor': { name: 'Реакция Гринберга', desc: 'Услышав имя «Виктор», Гринберг побледнел и сказал: «Это давняя история».' },
+  'clue-tape': { name: 'Кассета №7', desc: 'Аудиозапись на плёнке. Голос Гринберга: «…Витя, ну кто же знал. Я не хотел. Ты сам полез. Деньги бы я вернул. Но ты полез в сейф…» Потом — щелчок.' }
+};
+
+const CHARACTERS = {
+  arkady: {
+    name: 'Аркадий Львович Гринберг', role: 'Хозяин «Экрана»', avatar: '👔',
+    desc: 'Суетливый, обаятельный, вечно что-то недоговаривает.',
+    topics: [
+      { id: 'arkady-1', q: 'Почему не милиция?', a: 'Аркадий Львович замялся: «Понимаете, у меня... специфический бизнес. Кассеты не совсем лицензионные. Лишние вопросы мне ни к чему. Я хорошо заплачу».', unlocks: [] },
+      { id: 'arkady-2', q: 'Что за кассета №7?', a: '«Обычная кассета. Из новой партии. Не помню точно, что на ней. Кажется, боевик. Гриша вёл учёт». Он отвёл глаза.', unlocks: [], requires: ['clue-schedule'] },
+      { id: 'arkady-3', q: 'Где вы были вечером?', a: '«В салоне. Проверял кассу. Потом поехал домой. Дома был около десяти». Время он назвал неуверенно.', unlocks: [] },
+      { id: 'arkady-4', q: 'Кто такой Виктор?', a: 'Он побледнел: «Откуда вы... Не знаю никакого Виктора. То есть знал. Когда-то. Это давняя история». И замолчал.', unlocks: ['clue-arkady-viktor'], requires: ['clue-photo'] }
+    ]
+  },
+  lena: {
+    name: 'Лена Соколова', role: 'Кассир', avatar: '👩',
+    desc: 'Работает в салоне недавно. Что-то скрывает.',
+    topics: [
+      { id: 'lena-1', q: 'Что вы видели вчера?', a: '«Я весь вечер была в кассе. Гриша — в проекторской. Около девяти заходил Аркадий Львович. Потом вышел — быстро, будто торопился. Я не придала значения».', unlocks: [] },
+      { id: 'lena-2', q: 'Все билеты сходятся?', a: '«Странно, что вы спросили. По билетам — сорок семь. А в зале я насчитала сорок шесть. Может, кто-то вышел раньше, но я бы заметила».', unlocks: ['clue-tickets'] },
+      { id: 'lena-3', q: 'У вас есть долги?', a: 'Она напряглась: «Кому вы это... Да, есть. Одному человеку. Но к Грише это не имеет отношения».', unlocks: [], requires: ['clue-notebook'] },
+      { id: 'lena-4', q: 'Что за кассета №7?', a: '«Я не знаю. Правда. Гриша что-то говорил про неё, но не мне. Он был какой-то... взволнованный последние дни».', unlocks: [] }
+    ]
+  },
+  tolik: {
+    name: 'Толик «Кино»', role: 'Постоянный зритель', avatar: '🎖️',
+    desc: 'Ветеран Афгана. Смотрит один и тот же фильм.',
+    topics: [
+      { id: 'tolik-1', q: 'Почему один и тот же фильм?', a: '«Привычка. В Афгане кино было единственным спасением. Тут — тоже. Не хочу новых лиц».', unlocks: [] },
+      { id: 'tolik-2', q: 'Что вы видели вчера?', a: '«Я сидел в третьем ряду, как всегда. Ближе к концу сеанса слышал шаги за спиной. Двое шли в проекторскую. Один — Гриша. Второй — мужчина в пальто. Как у хозяина».', unlocks: ['clue-tolik-saw'] },
+      { id: 'tolik-3', q: 'Вы узнали второго?', a: '«В темноте — нет. Но походка знакомая. Так ходит Аркадий Львович — чуть прихрамывает на правую ногу».', unlocks: [], requires: ['clue-tolik-saw'] },
+      { id: 'tolik-4', q: 'Почему вы не сказали милиции?', a: '«А меня не спрашивали. И потом — я не люблю милицию. Извините».', unlocks: [] }
+    ]
+  },
+  zinaida: {
+    name: 'Зинаида Петровна', role: 'Соседка Гриши', avatar: '👵',
+    desc: 'Знает всё про всех в общаге.',
+    topics: [
+      { id: 'zinaida-1', q: 'Что можете рассказать о Грише?', a: '«Хороший мальчик. Тихий. Последние дни был сам не свой. Говорил: нашёл, что искал. И что теперь «А. Л.» придётся объясниться».', unlocks: ['clue-zinaida'] },
+      { id: 'zinaida-2', q: 'Кто к нему приходил?', a: '«Вчера какой-то мужчина в пальто. Постарше. Стучал. Гриша не открыл. Потом тот ушёл».', unlocks: [] },
+      { id: 'zinaida-3', q: 'Что значит «нашёл»?', a: '«Откуда мне знать. Может, кассету какую-то. Он всё с этими кассетами возился».', unlocks: [], requires: ['clue-zinaida'] }
+    ]
+  },
+  valera: {
+    name: 'Валера Ковалёв', role: 'Брат Гриши', avatar: '🧔',
+    desc: 'Торгует на рынке. Вспыльчивый.',
+    topics: [
+      { id: 'valera-1', q: 'Где вы были вчера?', a: '«На рынке. С шести до закрытия. Спросите любого. Костя подтвердит».', unlocks: [] },
+      { id: 'valera-2', q: 'Вы ссорились с братом?', a: '«Было. Из-за ерунды. Он лез не туда, я говорил. А теперь...» — он отвернулся.', unlocks: [] },
+      { id: 'valera-3', q: 'Куда он лез?', a: '«Не знаю точно. Что-то про хозяина салона. Гриша говорил, что тот «не тот, кем кажется». Я не слушал».', unlocks: ['clue-valera-hint'] }
+    ]
+  },
+  kostya: {
+    name: 'Костя «Студент»', role: 'Подрабатывает на рынке', avatar: '🧑',
+    desc: 'Крутится у салона. Много знает.',
+    topics: [
+      { id: 'kostya-1', q: 'Что вы видели вчера?', a: '«Я стоял у ларька. Видел, как Аркадий Львович выходил из салона около десяти. Бледный. Сказал мне «закрыто» и ушёл быстро».', unlocks: [] },
+      { id: 'kostya-2', q: 'Что вы знаете о Грише?', a: '«Гриша мне говорил... если что случится — искать в камере хранения на вокзале. Я думал, шутит. Теперь вот...»', unlocks: ['clue-locker'] },
+      { id: 'kostya-3', q: 'Вы боитесь?', a: '«Есть немного. Аркадий Львович — человек с деньгами. А я кто?»', unlocks: [] }
+    ]
+  },
+  misha: {
+    name: 'Дядя Миша', role: 'Истопник', avatar: '👴',
+    desc: 'Молчаливый. Живёт в подвале салона.',
+    topics: [
+      { id: 'misha-1', q: 'Вы слышали что-нибудь вчера?', a: '«Слышал. В проекторской ругались двое. Один — Гришка. Второй — постарше. Голос знакомый. Потом стук. И тишина».', unlocks: ['clue-misha-heard'] },
+      { id: 'misha-2', q: 'Чей голос?', a: '«Хозяина. Аркадия Львовича. Я его голос двадцать лет знаю».', unlocks: ['clue-misha-id'], requires: ['clue-misha-heard'] }
+    ]
+  },
+  pakhomov: {
+    name: 'Сержант Пахомов', role: 'Участковый', avatar: '👮',
+    desc: 'Ваш старый коллега.',
+    topics: [
+      { id: 'pakhomov-1', q: 'Что говорит милиция?', a: '«Ограбление, скорее всего. Касса открыта. Хотя деньги на месте — это странно. Но у нас дел много. Скорее всего, закроем».', unlocks: [] },
+      { id: 'pakhomov-2', q: 'Дело 1993 года?', a: 'Пахомов помрачнел: «Ты про Виктора? Компаньон Гринберга. Утонул. Несчастный случай. Дело закрыли. Ты же сам тогда... ну, ты помнишь».', unlocks: ['clue-pakhomov-1993'] },
+      { id: 'pakhomov-3', q: 'Кто такой Виктор?', a: '«Виктор Соколов. Компаньон Гринберга по кооперативу. В 93-м утонул в реке. Пьяный, ночью. Так сказали».', unlocks: [], requires: ['clue-photo'] }
+    ]
+  }
+};
+
+const LOCATIONS = {
+  salon: {
+    name: 'Видеосалон «Экран»', icon: '📽️',
+    desc: 'Прокуренный зал на сорок мест. Занавес, проектор, касса. Пахнет пылью и дешёвыми сигаретами. В проекторской всё ещё лежит мел.',
+    chars: ['lena', 'arkady', 'tolik'],
+    examine: [
+      { id: 'ex-board', name: 'Грифельная доска', clue: 'clue-schedule', text: 'Расписание фильмов на неделю. Сбоку, мелким почерком, почти стёрто: «№7 — не выдавать».' }
+    ]
+  },
+  yard: {
+    name: 'Двор салона', icon: '🌧️',
+    desc: 'Мокрый асфальт, мусорные баки, лужа под водостоком. Ветер гонит обёртки от «Примы».',
+    chars: [],
+    examine: [
+      { id: 'ex-cig', name: 'Мусорные баки', clue: 'clue-cigarettes', text: 'Свежая пачка «Примы» — у самого бака. Не с той стороны, где обычно курят зрители. Кто-то стоял здесь и ждал.' }
+    ]
+  },
+  obshaga: {
+    name: 'Общага Гриши', icon: '🏢',
+    desc: 'Коридор с выцветшими обоями. Комната двадцать семь заперта, но соседка даст ключ. Пахнет жареной картошкой.',
+    chars: ['zinaida'],
+    examine: [
+      { id: 'ex-notebook', name: 'Записная книжка', clue: 'clue-notebook', text: 'Потрёпанная книжка в клетку. Много дат, фамилий. Дата «1993» обведена. Рядом: «В. Спросить А.Л.». На последней странице: «К.Х. 14».' }
+    ]
+  },
+  rynok: {
+    name: 'Рынок', icon: '🏪',
+    desc: 'Ряды палаток, ящики, гомон. Кто-то торгует болгарками, кто-то — китайскими куртками. Здесь всех знают и всё видят.',
+    chars: ['valera', 'kostya'], examine: []
+  },
+  kotelnaya: {
+    name: 'Котельная', icon: '🔥',
+    desc: 'Жарко, шумно, пахнет углём. Трубы вьются под потолком. В углу — топчан и чайник.',
+    chars: ['misha'], examine: []
+  },
+  kvartira: {
+    name: 'Квартира Гринберга', icon: '🏠',
+    desc: 'Ковёр, хрусталь в серванте, телевизор «Рубин». Хозяина нет дома, но дверь открыла соседка — «присмотреть».',
+    chars: [],
+    examine: [
+      { id: 'ex-pager', name: 'Пейджер на столе', clue: 'clue-pager', text: 'Пейджер «Моторола». Последнее сообщение: «кассета у меня. жди» — с номера 2-14-88. Номер не местный.' }
+    ]
+  },
+  militsiya: {
+    name: 'Отделение милиции', icon: '👮',
+    desc: 'Прокуренный кабинет. Пахомов сидит над бумагами — усталый, в форме, которая ему великовата.',
+    chars: ['pakhomov'], examine: []
+  },
+  redaktsiya: {
+    name: 'Редакция «Ольховского вестника»', icon: '📰',
+    desc: 'Стопки старых газет, пишущие машинки, запах типографской краски. Архив — в подсобке.',
+    chars: [],
+    examine: [
+      { id: 'ex-photo', name: 'Подшивка 1993 года', clue: 'clue-photo', text: 'Пожелтевшие страницы. На фото — Гринберг, ещё с усами, и мужчина в костюме. Подпись: «А. Л. Гринберг и его компаньон В. Соколов».' }
+    ]
+  },
+  vokzal: {
+    name: 'Железнодорожный вокзал', icon: '🚂',
+    desc: 'Зал ожидания, кассы, камера хранения. Пахнет мазутом и пирожками. Голос из репродуктора объявляет поезд до Москвы.',
+    chars: [],
+    examine: [
+      { id: 'ex-locker', name: 'Камера хранения', clue: 'clue-tape', requires: 'clue-locker', text: 'Ячейка № 14. Внутри — кассета VHS с наклейкой «№7». Внутри — не фильм. Аудиозапись на плёнке. Голос Гринберга, тихо, сдавленно: «…Витя, ну кто же знал. Я не хотел. Ты сам полез. Деньги бы я вернул. Но ты полез в сейф…» Потом — тишина. Щелчок.' }
+    ]
+  },
+  garage: {
+    name: 'Гаражный кооператив', icon: '🚗',
+    desc: 'Ряды железных гаражей. «Жигули» Гриши — шестёрка, ржавая по крыльям.',
+    chars: [],
+    examine: [
+      { id: 'ex-car', name: 'Машина Гриши', clue: null, text: 'Пусто. Только старая канистра и тряпка. Никаких следов борьбы.' }
+    ]
+  },
+  dk: {
+    name: 'Дом культуры', icon: '🎭',
+    desc: 'Колонны, афиши, запах пыли. Здесь когда-то крутили кино, теперь — дискотека по субботам.',
+    chars: [],
+    examine: [
+      { id: 'ex-poster', name: 'Афиши', clue: null, text: 'Старые афиши. Одна — 1993 года, с фильмом «Титаник»... хотя фильм вышел позже. Странно. Наверное, ошиблись.' }
+    ]
+  },
+  stolovaya: {
+    name: 'Столовая № 1', icon: '🍲',
+    desc: 'Запах котлет и компота. Очередь с подносами. За столиком у окна двое рабочих спорят о футболе.',
+    chars: [],
+    examine: [
+      { id: 'ex-people', name: 'Посетители', clue: null, text: 'Ничего полезного. Разговоры о футболе и о том, что «раньше было лучше».' }
+    ]
+  }
+};
+
+const HINTS = [
+  { id: 'h1', cost: 5, text: 'Не всё в этом деле украдено. Иногда деньги оставляют нарочно — чтобы сбить след. Посмотрите, чего не хватает, а не что пропало.' },
+  { id: 'h2', cost: 10, text: 'Поговорите с истопником дядей Мишей — он слышал то, что другие пропустили. И загляните в записную книжку Гриши в общежитии.' },
+  { id: 'h3', cost: 15, text: 'Кассета №7 — не фильм. На ней — голос Гринберга. Оригинал он забрал, но копию Гриша спрятал в камере хранения на вокзале. Ключ — у Кости.' }
+];
+
+const FINAL_QUESTIONS = [
+  { id: 'q1', text: 'Что случилось с Гришей Ковалёвым?', options: [
+    { text: 'Несчастный случай', correct: false },
+    { text: 'Самоубийство', correct: false },
+    { text: 'Убийство', correct: true },
+    { text: 'Отравление', correct: false }
+  ]},
+  { id: 'q2', text: 'Кто убил Гришу?', options: [
+    { text: 'Валера Ковалёв', correct: false },
+    { text: 'Аркадий Гринберг', correct: true },
+    { text: 'Толик «Кино»', correct: false },
+    { text: 'Неизвестный грабитель', correct: false }
+  ]},
+  { id: 'q3', text: 'Зачем?', options: [
+    { text: 'Из-за денег', correct: false },
+    { text: 'Из-за ревности', correct: false },
+    { text: 'Чтобы скрыть тайну кассеты №7', correct: true },
+    { text: 'В ходе ссоры на бытовой почве', correct: false }
+  ]},
+  { id: 'q4', text: 'Что было на кассете №7?', options: [
+    { text: 'Пиратская копия фильма', correct: false },
+    { text: 'Запись голоса Гринберга о смерти Виктора в 1993 году', correct: true },
+    { text: 'Свадебное видео', correct: false },
+    { text: 'Пустая коробка', correct: false }
+  ]},
+  { id: 'q5', text: 'Что скрывал Аркадий Львович?', options: [
+    { text: 'Пиратский бизнес', correct: false },
+    { text: 'Долги', correct: false },
+    { text: 'Смерть компаньона Виктора в 1993 году', correct: true },
+    { text: 'Связь с криминалом', correct: false }
+  ]}
+];
+
+const SOLUTION = `В 1993 году Аркадий Гринберг и его компаньон Виктор Соколов держали кооператив. Дела шли хорошо, пока Виктор не обнаружил, что Гринберг выводит деньги. Ночью на реке они поссорились. Виктор полез в сейф — Гринберг ударил его. Виктор упал в воду и утонул. Дело закрыли как несчастный случай. Гущин тогда вёл его — и ушёл из милиции, потому что не смог доказать обратное.
+
+Два года спустя Гриша Ковалёв, работавший киномехаником в «Экране», разбирал старые кассеты и случайно наткнулся на плёнку, где Гринберг — пьяный, в машине — бормотал про смерть Виктора. Гриша сделал копию и спрятал её в камере хранения на вокзале, ячейка 14. А с оригиналом пошёл к Гринбергу — не шантажировать, а сказать, что собирается отдать плёнку в милицию.
+
+Гринберг пришёл в салон вечером. В проекторской они поссорились. Гринберг ударил Гришу. Забрал кассету. Деньги оставил нарочно — чтобы подумали на ограбление или на брата. Но Толик видел двоих, дядя Миша слышал голос хозяина, а Лена заметила, что билетов больше, чем зрителей. Гриша успел сказать Косте про камеру хранения.
+
+Копия кассеты №7 — единственное, что осталось. На ней — голос Гринберга. И этого достаточно.`;
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  screen: 'start',
+  currentLocation: null,
+  currentChar: null,
+  currentExamine: null,
+  travels: 0,
+  clues: new Set(),
+  examined: new Set(),
+  discussed: new Set(),
+  hintsUsed: new Set(),
+  answers: {},
+  finalSubmitted: false
+};
+
+function save() {
+  try {
+    localStorage.setItem('seans-game', JSON.stringify({
+      screen: state.screen,
+      currentLocation: state.currentLocation,
+      currentChar: state.currentChar,
+      currentExamine: state.currentExamine,
+      travels: state.travels,
+      clues: [...state.clues],
+      examined: [...state.examined],
+      discussed: [...state.discussed],
+      hintsUsed: [...state.hintsUsed],
+      answers: state.answers,
+      finalSubmitted: state.finalSubmitted
+    }));
+  } catch(e) {}
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem('seans-game');
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    state.screen = d.screen || 'start';
+    state.currentLocation = d.currentLocation || null;
+    state.currentChar = d.currentChar || null;
+    state.currentExamine = d.currentExamine || null;
+    state.travels = d.travels || 0;
+    state.clues = new Set(d.clues || []);
+    state.examined = new Set(d.examined || []);
+    state.discussed = new Set(d.discussed || []);
+    state.hintsUsed = new Set(d.hintsUsed || []);
+    state.answers = d.answers || {};
+    state.finalSubmitted = !!d.finalSubmitted;
+  } catch(e) {}
+}
+
+function reset() {
+  try { localStorage.removeItem('seans-game'); } catch(e) {}
+  state.screen = 'start';
+  state.currentLocation = null;
+  state.currentChar = null;
+  state.currentExamine = null;
+  state.travels = 0;
+  state.clues = new Set();
+  state.examined = new Set();
+  state.discussed = new Set();
+  state.hintsUsed = new Set();
+  state.answers = {};
+  state.finalSubmitted = false;
+  render();
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function addClue(id) {
+  if (!id) return false;
+  if (state.clues.has(id)) return false;
+  state.clues.add(id);
+  return true;
+}
+
+function countTravels() {
+  if (state.travels > 12) return -5 * (state.travels - 12);
+  return 0;
+}
+
+function countHints() {
+  let total = 0;
+  for (const h of HINTS) if (state.hintsUsed.has(h.id)) total += h.cost;
+  return -total;
+}
+
+function countWrongAnswers() {
+  let wrong = 0;
+  for (const q of FINAL_QUESTIONS) {
+    const ans = state.answers[q.id];
+    if (ans === undefined || ans === null) { wrong++; continue; }
+    if (!q.options[ans].correct) wrong++;
+  }
+  return -10 * wrong;
+}
+
+function totalScore() {
+  let base = 100;
+  return Math.max(0, base + countTravels() + countHints() + countWrongAnswers());
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function render() {
+  const app = $('app');
+  switch (state.screen) {
+    case 'start': app.innerHTML = renderStart(); break;
+    case 'briefing': app.innerHTML = renderBriefing(); break;
+    case 'map': app.innerHTML = renderMap(); break;
+    case 'location': app.innerHTML = renderLocation(); break;
+    case 'character': app.innerHTML = renderCharacter(); break;
+    case 'examine': app.innerHTML = renderExamine(); break;
+    case 'notebook': app.innerHTML = renderNotebook(); break;
+    case 'hints': app.innerHTML = renderHints(); break;
+    case 'final': app.innerHTML = renderFinal(); break;
+    case 'results': app.innerHTML = renderResults(); break;
+    default: app.innerHTML = renderStart();
+  }
+  window.scrollTo(0, 0);
+}
+
+function renderStart() {
+  return `
+    <div class="screen start-screen">
+      <div class="seal">ДЕЛО<br>№1</div>
+      <div class="title-main">СЕАНС<br>ОКОНЧЕН</div>
+      <div class="title-sub">1995 · ОЛЬХОВСК</div>
+      <p class="tagline">Провинциальный город, осень 1995-го. Вы — бывший опер Гущин. Один вечер, один труп, одна пропавшая кассета.</p>
+      <button class="btn-primary" data-action="start">НАЧАТЬ ДЕЛО</button>
+      ${localStorage.getItem('seans-game') ? '<button class="btn-ghost" data-action="reset">Сбросить прогресс</button>' : ''}
+    </div>`;
+}
+
+function renderBriefing() {
+  return `
+    <div class="screen">
+      <div class="topbar">
+        <div class="topbar-title">БРИФИНГ</div>
+        <div class="topbar-stat">${state.travels} выездов</div>
+      </div>
+      <div class="card stamp">
+        <p>Поздний вечер. В дверь стучат. На пороге — <b>Аркадий Львович Гринберг</b>, хозяин видеосалона «Экран». Пальто не по погоде, руки трясутся.</p>
+        <p>«В проекторской... Гриша... мёртв. Удар по голове. Касса открыта — но деньги на месте. А кассета пропала. Та самая, №7.»</p>
+        <p>«В милицию нельзя. У меня... специфический бизнес. Кассеты не совсем лицензионные. Я хорошо заплачу.»</p>
+        <p class="dim">Вы соглашаетесь — с условием: если всплывёт что-то серьёзное, вы идёте к людям, которым положено знать.</p>
+      </div>
+      <button class="btn-primary" data-action="to-map">ПРИСТУПИТЬ</button>
+    </div>`;
+}
+
+function renderMap() {
+  const locations = Object.entries(LOCATIONS).map(([id, loc]) => {
+    const visited = state.travels > 0 && hasVisited(id);
+    return `
+      <button class="loc-btn ${visited ? 'visited' : ''}" data-action="goto" data-loc="${id}">
+        <div class="loc-icon">${loc.icon}</div>
+        <div>${esc(loc.name)}</div>
+        <div class="loc-sub">${loc.chars.length} чел. · ${loc.examine.length} объект.</div>
+      </button>`;
+  }).join('');
+
+  return `
+    <div class="screen">
+      <div class="topbar">
+        <div class="topbar-title">КАРТА ОЛЬХОВСКА</div>
+        <div class="topbar-stat">${state.travels} выездов · ${state.clues.size} улик</div>
+      </div>
+      <div class="map-grid">${locations}</div>
+      <button class="btn-secondary" data-action="notebook">📓 БЛОКНОТ (${state.clues.size})</button>
+      <button class="btn-secondary" data-action="hints">💡 ПОДСКАЗКИ</button>
+      <button class="btn-primary" data-action="final">ОТВЕТИТЬ НА ВОПРОСЫ</button>
+    </div>`;
+}
+
+// track visited locations separately (state doesn't have it, use a simple approach)
+function hasVisited(id) {
+  // We'll just mark as visited if the player has any clue from there or has visited — simplistic
+  // Better: track in a separate set
+  return visitedSet.has(id);
+}
+const visitedSet = new Set();
+
+function renderLocation() {
+  const loc = LOCATIONS[state.currentLocation];
+  if (!loc) { state.screen = 'map'; return renderMap(); }
+  visitedSet.add(state.currentLocation);
+
+  const chars = loc.chars.map(cid => {
+    const c = CHARACTERS[cid];
+    return `<button class="loc-btn" data-action="talk" data-char="${cid}" style="min-height:60px;margin-bottom:8px;width:100%;">
+      <div style="font-size:20px;">${c.avatar}</div>
+      <div>${esc(c.name)}</div>
+      <div class="loc-sub">${esc(c.role)}</div>
+    </button>`;
+  }).join('');
+
+  const examines = loc.examine.map(ex => {
+    if (ex.requires && !state.clues.has(ex.requires)) return '';
+    const done = state.examined.has(ex.id);
+    return `<button class="loc-btn ${done ? 'visited' : ''}" data-action="examine" data-ex="${ex.id}" style="min-height:52px;margin-bottom:8px;width:100%;">
+      <div>🔍 ${esc(ex.name)}${done ? ' · изучено' : ''}</div>
+    </button>`;
+  }).join('');
+
+  return `
+    <div class="screen">
+      <button class="btn-back" data-action="to-map">← На карту</button>
+      <div class="topbar">
+        <div class="topbar-title">${esc(loc.name)}</div>
+        <div class="topbar-stat">${state.travels} выездов</div>
+      </div>
+      <div class="card dark">
+        <p style="margin:0;font-size:15px;">${esc(loc.desc)}</p>
+      </div>
+      ${chars ? `<h3>Кто здесь</h3>${chars}` : ''}
+      ${examines ? `<h3>Что осмотреть</h3>${examines}` : ''}
+      ${!chars && !examines ? '<p class="dim">Здесь пусто. Можно ехать дальше.</p>' : ''}
+    </div>`;
+}
+
+function renderCharacter() {
+  const c = CHARACTERS[state.currentChar];
+  if (!c) { state.screen = 'location'; return renderLocation(); }
+
+  const topics = c.topics.map(t => {
+    if (t.requires && !t.requires.every(r => state.clues.has(r))) return '';
+    const used = state.discussed.has(t.id);
+    return `<button class="topic-btn ${used ? 'used' : ''}" data-action="ask" data-topic="${t.id}">
+      ${esc(t.q)}${used ? ' · ✓' : ''}
+    </button>`;
+  }).join('');
+
+  return `
+    <div class="screen">
+      <button class="btn-back" data-action="to-location">← Назад</button>
+      <div class="topbar">
+        <div class="topbar-title">РАЗГОВОР</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:40px;margin-bottom:8px;">${c.avatar}</div>
+        <div style="font-weight:bold;font-size:18px;">${esc(c.name)}</div>
+        <div style="font-size:14px;color:var(--ink2);margin-bottom:8px;">${esc(c.role)}</div>
+        <div style="font-size:14px;font-style:italic;">${esc(c.desc)}</div>
+      </div>
+      <h3>О чём спросить</h3>
+      ${topics || '<p class="dim">Кажется, больше не о чем.</p>'}
+    </div>`;
+}
+
+function renderExamine() {
+  const loc = LOCATIONS[state.currentLocation];
+  const ex = loc.examine.find(e => e.id === state.currentExamine);
+  if (!ex) { state.screen = 'location'; return renderLocation(); }
+
+  const isNew = addClue(ex.clue);
+  state.examined.add(ex.id);
+  save();
+
+  return `
+    <div class="screen">
+      <button class="btn-back" data-action="to-location">← Назад</button>
+      <div class="topbar">
+        <div class="topbar-title">ОСМОТР</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">${esc(ex.name)}</h3>
+        <p style="margin:0;">${esc(ex.text)}</p>
+      </div>
+      ${isNew ? `<div class="card dark"><p style="margin:0;color:var(--gold2);">📌 Новая улика в блокноте: <b>${esc(CLUES[ex.clue].name)}</b></p></div>` : ''}
+    </div>`;
+}
+
+function renderNotebook() {
+  const items = [...state.clues].map(id => CLUES[id]).filter(Boolean);
+  return `
+    <div class="screen">
+      <button class="btn-back" data-action="to-map">← На карту</button>
+      <div class="topbar">
+        <div class="topbar-title">БЛОКНОТ</div>
+        <div class="topbar-stat">${items.length} улик</div>
+      </div>
+      ${items.length === 0 ? '<p class="dim">Пока пусто. Идите по адресам и задавайте вопросы.</p>' : ''}
+      ${items.map(c => `<div class="clue-item">
+        <div class="clue-title">${esc(c.name)}</div>
+        <div class="clue-desc">${esc(c.desc)}</div>
+      </div>`).join('')}
+    </div>`;
+}
+
+function renderHints() {
+  const buttons = HINTS.map(h => {
+    const used = state.hintsUsed.has(h.id);
+    return `<button class="hint-btn" data-action="hint" data-hint="${h.id}" ${used ? 'disabled' : ''}>
+      ${used ? '✓ Использована' : 'Открыть подсказку'} <span class="cost">−${h.cost}</span>
+    </button>
+    ${used ? `<div class="hint-text">${esc(h.text)}</div>` : ''}`;
+  }).join('');
+  return `
+    <div class="screen">
+      <button class="btn-back" data-action="to-map">← На карту</button>
+      <div class="topbar">
+        <div class="topbar-title">ПОДСКАЗКИ</div>
+        <div class="topbar-stat">${state.hintsUsed.size} / 3</div>
+      </div>
+      <p class="muted">Каждая подсказка стоит очков. Используйте, только если застряли.</p>
+      ${buttons}
+    </div>`;
+}
+
+function renderFinal() {
+  const questions = FINAL_QUESTIONS.map((q, qi) => {
+    const options = q.options.map((opt, oi) => {
+      const sel = state.answers[q.id] === oi;
+      return `<button class="q-option ${sel ? 'selected' : ''}" data-action="answer" data-q="${q.id}" data-o="${oi}">${esc(opt.text)}</button>`;
+    }).join('');
+    return `<div class="question">
+      <div class="q-text">${qi + 1}. ${esc(q.text)}</div>
+      ${options}
+    </div>`;
+  }).join('');
+
+  const allAnswered = FINAL_QUESTIONS.every(q => state.answers[q.id] !== undefined);
+
+  return `
+    <div class="screen">
+      <button class="btn-back" data-action="to-map">← На карту</button>
+      <div class="topbar">
+        <div class="topbar-title">ФИНАЛЬНЫЕ ВОПРОСЫ</div>
+      </div>
+      <p class="muted">Ответьте на пять вопросов. За каждый неверный — минус 10 очков.</p>
+      ${questions}
+      <button class="btn-primary" data-action="submit" ${allAnswered ? '' : 'disabled style="opacity:0.5;"'}>ОТПРАВИТЬ ОТВЕТЫ</button>
+    </div>`;
+}
+
+function renderResults() {
+  const rows = [
+    { label: 'База', val: 100, cls: '' },
+    { label: `Выездов: ${state.travels}`, val: countTravels(), cls: countTravels() < 0 ? 'neg' : '' },
+    { label: `Подсказок: ${state.hintsUsed.size}`, val: countHints(), cls: countHints() < 0 ? 'neg' : '' },
+    { label: `Неверных ответов`, val: countWrongAnswers(), cls: countWrongAnswers() < 0 ? 'neg' : '' }
+  ];
+
+  const checks = FINAL_QUESTIONS.map(q => {
+    const ans = state.answers[q.id];
+    const correct = ans !== undefined && q.options[ans].correct;
+    return `<div class="clue-item" style="border-left-color:${correct ? 'var(--green)' : 'var(--red)'};">
+      <div class="clue-title">${correct ? '✓' : '✗'} ${esc(q.text)}</div>
+      <div class="clue-desc">Правильно: <b>${esc(q.options.find(o => o.correct).text)}</b></div>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="screen">
+      <div class="topbar">
+        <div class="topbar-title">ДЕЛО ЗАКРЫТО</div>
+      </div>
+      <div class="score-big">${totalScore()}</div>
+      <div class="score-label">очков из 100</div>
+      <div class="card dark">
+        ${rows.map(r => `<div class="score-row"><span>${esc(r.label)}</span><span class="${r.cls}">${r.val > 0 && r.cls === '' ? '+' : ''}${r.val}</span></div>`).join('')}
+      </div>
+      <h3>Разбор</h3>
+      ${checks}
+      <h3>Как всё было</h3>
+      <div class="card">
+        <p style="white-space:pre-line;">${esc(SOLUTION)}</p>
+      </div>
+      <button class="btn-primary" data-action="reset">СЫГРАТЬ ЗАНОВО</button>
+    </div>`;
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+
+  if (action === 'start') {
+    state.screen = 'briefing';
+    save(); render();
+  } else if (action === 'to-map') {
+    state.screen = 'map';
+    state.currentLocation = null;
+    state.currentChar = null;
+    save(); render();
+  } else if (action === 'goto') {
+    state.travels += 1;
+    state.currentLocation = btn.dataset.loc;
+    state.currentChar = null;
+    state.screen = 'location';
+    save(); render();
+  } else if (action === 'talk') {
+    state.currentChar = btn.dataset.char;
+    state.screen = 'character';
+    save(); render();
+  } else if (action === 'to-location') {
+    state.screen = 'location';
+    state.currentChar = null;
+    save(); render();
+  } else if (action === 'ask') {
+    const topicId = btn.dataset.topic;
+    const c = CHARACTERS[state.currentChar];
+    const t = c.topics.find(x => x.id === topicId);
+    if (!t) return;
+    state.discussed.add(topicId);
+    if (t.unlocks) t.unlocks.forEach(addClue);
+    // Show response inline by replacing character screen content
+    const app = $('app');
+    app.innerHTML = `
+      <div class="screen">
+        <button class="btn-back" data-action="to-character">← Назад</button>
+        <div class="topbar"><div class="topbar-title">ОТВЕТ</div></div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:40px;margin-bottom:8px;">${c.avatar}</div>
+          <div style="font-weight:bold;font-size:18px;">${esc(c.name)}</div>
+        </div>
+        <div class="response">${esc(t.a)}</div>
+        ${t.unlocks && t.unlocks.length ? `<div class="card dark"><p style="margin:0;color:var(--gold2);">📌 Новая улика: <b>${esc(CLUES[t.unlocks[0]].name)}</b></p></div>` : ''}
+      </div>`;
+    save();
+    window.scrollTo(0,0);
+    // re-bind: to-character needs handler
+  } else if (action === 'to-character') {
+    state.screen = 'character';
+    save(); render();
+  } else if (action === 'examine') {
+    state.currentExamine = btn.dataset.ex;
+    state.screen = 'examine';
+    render();
+  } else if (action === 'notebook') {
+    state.screen = 'notebook';
+    save(); render();
+  } else if (action === 'hints') {
+    state.screen = 'hints';
+    save(); render();
+  } else if (action === 'hint') {
+    state.hintsUsed.add(btn.dataset.hint);
+    save(); render();
+  } else if (action === 'final') {
+    state.screen = 'final';
+    save(); render();
+  } else if (action === 'answer') {
+    state.answers[btn.dataset.q] = parseInt(btn.dataset.o, 10);
+    save(); render();
+  } else if (action === 'submit') {
+    state.finalSubmitted = true;
+    state.screen = 'results';
+    save(); render();
+  } else if (action === 'reset') {
+    reset();
+  }
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+load();
+render();
+</script>
+</body>
+</html>
